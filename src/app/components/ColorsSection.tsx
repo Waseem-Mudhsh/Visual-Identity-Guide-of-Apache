@@ -1,0 +1,18 @@
+import { ColorPalette } from './ColorPalette';
+import { theme } from '../../styles/theme';
+
+export default function ColorsSection() {
+  return (
+    <div className="max-w-6xl mx-auto space-y-12">
+      <div className="text-center space-y-4">
+        <h2 className="text-4xl md:text-5xl" style={{ fontFamily: theme.fonts.arabic, fontWeight: 900 }}>
+          الألوان الرسمية
+        </h2>
+        <p className="text-xl opacity-70" style={{ fontFamily: theme.fonts.english }}>
+          Official Color Palette
+        </p>
+      </div>
+      <ColorPalette />
+    </div>
+  );
+}

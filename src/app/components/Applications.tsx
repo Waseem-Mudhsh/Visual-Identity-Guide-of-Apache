@@ -1,11 +1,6 @@
 import { Logo } from './Logo';
-import { ImageWithFallback } from './figma/ImageWithFallback';
 
-interface ApplicationProps {
-  fabricImage: string;
-}
-
-export function Applications({ fabricImage }: ApplicationProps) {
+export function Applications() {
   return (
     <div className="space-y-16">
       {/* Section Header: Stationery */}
