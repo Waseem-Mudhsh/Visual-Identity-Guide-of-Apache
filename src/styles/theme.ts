@@ -3,7 +3,7 @@ export const theme = {
   colors: {
     primary: '#C9A35A',
     navy: '#1A2840',
-    white: '#FFFFFF',
+    white: '#fffefe',
   },
   fonts: {
     arabic: "'Tajawal', sans-serif",
