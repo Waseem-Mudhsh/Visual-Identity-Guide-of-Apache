@@ -1,16 +1,16 @@
-import { lazy, Suspense, useState } from 'react';
-import { theme } from '../styles/theme';
-import { SectionNav } from './components/SectionNav';
+import { lazy, Suspense, useState, useEffect } from 'react';
+import { SectionNav } from './components/layout/SectionNav';
+import { Button } from './components/ui/Button';
 import type { Section, SectionItem } from './types';
 
-const CoverSection = lazy(() => import('./components/CoverSection'));
-const AboutSection = lazy(() => import('./components/AboutSection'));
-const ConceptSection = lazy(() => import('./components/ConceptSection'));
-const LogoSection = lazy(() => import('./components/LogoSection'));
-const ColorsSection = lazy(() => import('./components/ColorsSection'));
-const TypographySection = lazy(() => import('./components/TypographySection'));
-const ApplicationsSection = lazy(() => import('./components/ApplicationsSection'));
-
+// Lazy loading sections from the new directory structure
+const CoverSection = lazy(() => import('./components/sections/CoverSection'));
+const AboutSection = lazy(() => import('./components/sections/AboutSection'));
+const ConceptSection = lazy(() => import('./components/sections/ConceptSection'));
+const LogoSection = lazy(() => import('./components/sections/LogoSection'));
+const ColorsSection = lazy(() => import('./components/sections/ColorsSection'));
+const TypographySection = lazy(() => import('./components/sections/TypographySection'));
+const ApplicationsSection = lazy(() => import('./components/sections/ApplicationsSection'));
 
 export default function App() {
   const [currentSection, setCurrentSection] = useState<Section>('cover');
@@ -25,37 +25,29 @@ export default function App() {
     { id: 'applications', name: 'التطبيقات', nameEn: 'Applications' }
   ];
 
+  // Scroll to top when section changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentSection]);
+
   const renderContent = () => {
     switch (currentSection) {
-      case 'cover':
-        return <CoverSection />;
-
-      case 'about':
-        return <AboutSection />;
-
-      case 'concept':
-        return <ConceptSection />;
-
-      case 'logo':
-        return <LogoSection />;
-
-      case 'colors':
-        return <ColorsSection />;
-
-      case 'typography':
-        return <TypographySection />;
-
-      case 'applications':
-        return <ApplicationsSection />;
-
-      default:
-        return null;
+      case 'cover': return <CoverSection />;
+      case 'about': return <AboutSection />;
+      case 'concept': return <ConceptSection />;
+      case 'logo': return <LogoSection />;
+      case 'colors': return <ColorsSection />;
+      case 'typography': return <TypographySection />;
+      case 'applications': return <ApplicationsSection />;
+      default: return null;
     }
   };
 
+  const currentIndex = sections.findIndex(s => s.id === currentSection);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
-      {/* Navigation */}
+    <div className="min-h-screen bg-gray-50 text-brand-navy selection:bg-brand-gold/30" dir="rtl">
+      {/* Dynamic Navigation */}
       {currentSection !== 'cover' && (
         <SectionNav
           sections={sections}
@@ -64,81 +56,87 @@ export default function App() {
         />
       )}
 
-      {/* Content */}
-      <main className={currentSection === 'cover' ? '' : 'py-12 px-4'}>
+      {/* Main Content Area */}
+      <main className={`${currentSection === 'cover' ? '' : 'pb-32 pt-4 px-4 sm:px-6 lg:px-8'}`}>
         <Suspense
           fallback={
-            <div className="flex items-center justify-center min-h-[240px]">
-              <div className="h-10 w-10 rounded-full border-4 border-[#C9A35A]/40 border-t-[#C9A35A] animate-spin" />
+            <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6">
+              <div className="h-16 w-16 rounded-full border-4 border-brand-gold/20 border-t-brand-gold animate-spin" />
+              <p className="font-tajawal font-bold text-brand-navy/40 animate-pulse uppercase tracking-widest text-xs">
+                جاري تحميل الهوية...
+              </p>
             </div>
           }
         >
-          {renderContent()}
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {renderContent()}
+          </div>
         </Suspense>
       </main>
 
-      {/* Cover Page Navigation */}
-      {currentSection === 'cover' && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2">
-          <button
-            onClick={() => setCurrentSection('about')}
-            className="px-8 py-3 bg-[#C9A35A] text-[#1A2840] rounded-full shadow-xl hover:bg-[#B8924A] transition-all"
-            style={{ fontFamily: theme.fonts.arabic, fontWeight: 700 }}
+      {/* Global Pagination & Actions */}
+      {currentSection === 'cover' ? (
+        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-20">
+          <Button 
+            onClick={() => setCurrentSection('about')} 
+            size="lg" 
+            variant="primary"
+            className="shadow-2xl shadow-brand-gold/40 ring-4 ring-white/10"
           >
-            ابدأ التصفح →
-          </button>
+            استكشاف الهوية البصرية <span className="mr-3">←</span>
+          </Button>
         </div>
-      )}
-
-      {/* Page Navigation */}
-      {currentSection !== 'cover' && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 flex gap-4">
-          <button
-            onClick={() => {
-              const currentIndex = sections.findIndex(s => s.id === currentSection);
-              if (currentIndex > 0) {
-                setCurrentSection(sections[currentIndex - 1].id);
-              }
-            }}
-            disabled={sections.findIndex(s => s.id === currentSection) === 0}
-            className={`px-6 py-2 rounded-full shadow-lg transition-all ${
-              sections.findIndex(s => s.id === currentSection) === 0
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-[#1A2840] text-white hover:bg-[#0f1824]'
-            }`}
-            style={{ fontFamily: theme.fonts.arabic, fontWeight: 600 }}
+      ) : (
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 z-40 bg-white/80 backdrop-blur-xl p-3 rounded-full border border-brand-gold/20 shadow-2xl transition-all duration-500 hover:scale-[1.02]">
+          <Button
+            onClick={() => setCurrentSection(sections[currentIndex - 1].id)}
+            disabled={currentIndex === 0}
+            variant="ghost"
+            size="sm"
+            className="!px-4 hidden sm:flex"
           >
-            ← السابق
-          </button>
+            السابق
+          </Button>
           
-          <button
+          <div className="flex gap-1 px-2">
+            {sections.filter(s => s.id !== 'cover').map((s) => (
+              <div 
+                key={s.id} 
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  currentSection === s.id ? 'w-8 bg-brand-gold' : 'w-2 bg-gray-200'
+                }`}
+              />
+            ))}
+          </div>
+
+          <Button
             onClick={() => {
-              const currentIndex = sections.findIndex(s => s.id === currentSection);
               if (currentIndex < sections.length - 1) {
                 setCurrentSection(sections[currentIndex + 1].id);
               }
             }}
-            disabled={sections.findIndex(s => s.id === currentSection) === sections.length - 1}
-            className={`px-6 py-2 rounded-full shadow-lg transition-all ${
-              sections.findIndex(s => s.id === currentSection) === sections.length - 1
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-[#C9A35A] text-[#1A2840] hover:bg-[#B8924A]'
-            }`}
-            style={{ fontFamily: theme.fonts.arabic, fontWeight: 600 }}
+            disabled={currentIndex === sections.length - 1}
+            variant="secondary"
+            size="sm"
+            className="!px-6 group shadow-none"
           >
-            التالي →
-          </button>
+            {currentIndex === sections.length - 1 ? 'نهاية الدليل' : (
+              <>التالي <span className="mr-2 group-hover:translate-x-[-4px] transition-transform">←</span></>
+            )}
+          </Button>
         </div>
       )}
 
+      {/* Global Scrollbar Decoration (Tailwind v4 theme based) */}
       <style>{`
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { 
+          background: #C9A35A50; 
+          border-radius: 10px; 
+          border: 2px solid #f8fafc;
         }
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
+        ::-webkit-scrollbar-thumb:hover { background: #C9A35A; }
       `}</style>
     </div>
   );

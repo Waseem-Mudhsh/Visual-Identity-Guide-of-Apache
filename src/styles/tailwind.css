@@ -1,2 +1,13 @@
-@import 'tailwindcss' ;
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-gold: #C9A35A;
+  --color-brand-navy: #1A2840;
+  
+  --font-tajawal: "Tajawal", sans-serif;
+  --font-playfair: "Playfair Display", serif;
+
+  /* Custom Radiuses */
+  --radius-brand: 1rem;
+}
 
